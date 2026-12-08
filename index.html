@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital SAT® Reading & Writing Coach — Bluebook Diagnostic</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF for client-side PDF report generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- pdf.js for client-side PDF parsing in Teacher Portal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bb-blue: #1652f0;
+      --bb-blue-hover: #0e3ec4;
+      --bb-dark: #111827;
+      --bb-border: #d1d5db;
+      --bb-bg: #ffffff;
+      --bb-surface: #f8fafc;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .sat-passage-font {
+      font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      line-height: 1.72;
+      font-size: 1.03rem;
+      color: #111827;
+    }
+
+    /* Authentic Bluebook Alternating Dashed Divider Line */
+    .bluebook-dashed-line {
+      height: 3px;
+      width: 100%;
+      background-image: repeating-linear-gradient(
+        to right,
+        #64748b 0px, #64748b 18px,
+        transparent 18px, transparent 23px,
+        #38bdf8 23px, #38bdf8 41px,
+        transparent 41px, transparent 46px,
+        #eab308 46px, #eab308 64px,
+        transparent 64px, transparent 69px,
+        #94a3b8 69px, #94a3b8 87px,
+        transparent 87px, transparent 92px
+      );
+    }
+
+    .bluebook-question-bar-dashed {
+      height: 2px;
+      width: 100%;
+      background-image: repeating-linear-gradient(
+        to right,
+        #94a3b8 0px, #94a3b8 12px,
+        transparent 12px, transparent 16px,
+        #38bdf8 16px, #38bdf8 28px,
+        transparent 28px, transparent 32px,
+        #eab308 32px, #eab308 44px,
+        transparent 44px, transparent 48px
+      );
+    }
+
+    /* Custom Scrollbar for Split Panes */
+    .pane-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .pane-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Strikethrough line across eliminated choice */
+    .choice-eliminated {
+      opacity: 0.55;
+      position: relative;
+    }
+    .choice-eliminated .choice-card-inner::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 2px;
+      background-color: #1f2937;
+      pointer-events: none;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       MODE A: COACH ORIENTATION & CHAPTER 7 ESSENTIALS HUB
+       ===================================================================== -->
+  <div id="view-coach" class="min-h-screen flex flex-col bg-slate-50">
+    <!-- Top Coach Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            SAT
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Digital SAT® Reading &amp; Writing Coach</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">Official Framework (Ch. 7–9) &amp; 30% Scaled Bluebook Diagnostic</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openTeacherModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+            <span>Teacher Portal</span>
+          </button>
+          <button onclick="startMockTest()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition cursor-pointer">
+            <span>Launch 30% Mock Test</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="bluebook-dashed-line"></div>
+    </header>
+
+    <!-- Main Coach Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <!-- Hero & Launch Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">
+              <span>Chapter 7 Official Orientation</span>
+              <span>•</span>
+              <span>30% Scaled Diagnostic Benchmark</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Master the Digital SAT Reading &amp; Writing Section
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Before entering the simulated <strong>Bluebook</strong> testing environment, review the official section structure, pacing rules, content domains, and test-day strategies from <strong>Chapter 7 (pp. 45–51)</strong>. When ready, take the <strong>30% Scaled Diagnostic (8 Questions • 09:36)</strong> and download your PDF performance report for teacher analysis.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div class="text-xs font-medium text-slate-500">Full Test vs. 30%</div>
+                <div class="text-lg font-bold text-slate-900 mt-0.5">8 Qs <span class="text-xs font-normal text-slate-500">/ 27 Qs</span></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div class="text-xs font-medium text-slate-500">Scaled Time (30%)</div>
+                <div class="text-lg font-bold text-blue-600 mt-0.5">09:36 <span class="text-xs font-normal text-slate-500">/ 32:00</span></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div class="text-xs font-medium text-slate-500">Target Pacing</div>
+                <div class="text-lg font-bold text-slate-900 mt-0.5">1.19 <span class="text-xs font-normal text-slate-500">min/Q</span></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                <div class="text-xs font-medium text-slate-500">Section Scale</div>
+                <div class="text-lg font-bold text-slate-900 mt-0.5">200–800</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Setup Box -->
+          <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 space-y-5 shadow-md">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-blue-400">Bluebook Simulator Setup</span>
+              <h3 class="text-xl font-bold mt-1">Start Your 30% Diagnostic</h3>
+              <p class="text-xs text-slate-300 mt-1">
+                Exact Bluebook interface: countdown timer with Hide/Show toggle, Mark for Review flags, ABC answer eliminator, and Question Navigator.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label for="student-name-input" class="block text-xs font-medium text-slate-300 mb-1">Student Full Name (Appears on Bottom Bar &amp; PDF Report)</label>
+                <input id="student-name-input" type="text" value="John Doe" placeholder="Enter your full name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <button onclick="startMockTest()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Begin R+W Module 1 (09:36)</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3 flex items-center justify-between">
+              <span>Includes 8 Official Benchmark Items</span>
+              <span>Auto-generates Teacher PDF</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Chapter 7 Tabs -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="border-b border-slate-200 bg-slate-50 px-4 sm:px-6 pt-4 flex flex-wrap gap-2">
+          <button onclick="switchCoachTab('glance')" id="tab-btn-glance" class="coach-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold bg-white text-blue-600 border-t border-x border-slate-200 -mb-px cursor-pointer">
+            1. Section at a Glance &amp; Pacing
+          </button>
+          <button onclick="switchCoachTab('domains')" id="tab-btn-domains" class="coach-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+            2. Four Content Domains &amp; Question Order
+          </button>
+          <button onclick="switchCoachTab('passages')" id="tab-btn-passages" class="coach-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+            3. Passages &amp; Informational Graphics
+          </button>
+          <button onclick="switchCoachTab('dosdonts')" id="tab-btn-dosdonts" class="coach-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+            4. Test-Day Do's, Don'ts &amp; Strategies
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <!-- Tab 1: Section at a Glance -->
+          <div id="coach-tab-glance" class="coach-tab-panel space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Table 1: Digital SAT Reading and Writing Section Overview (Ch. 7, pp. 45–46)</h3>
+                <p class="text-sm text-slate-600">How the full 2-module section works and how this 30% diagnostic mirrors real test pacing.</p>
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+                30% Scaling: 27 Qs → 8 Qs | 32:00 → 09:36
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <tr>
+                      <th class="px-4 py-3 font-semibold">Feature</th>
+                      <th class="px-4 py-3 font-semibold">Official Full SAT</th>
+                      <th class="px-4 py-3 font-semibold text-blue-700">30% Mock Module</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Modules &amp; Structure</td>
+                      <td class="px-4 py-3 text-slate-600">2 separate modules (27 Qs each)</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">1 Scaled Module (8 Qs)</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Total Questions</td>
+                      <td class="px-4 py-3 text-slate-600">54 multiple-choice questions</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">8 questions (29.6% ≈ 30%)</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Time Allocation</td>
+                      <td class="px-4 py-3 text-slate-600">32 min/module (64 min total)</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">9 min 36 sec (09:36)</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Average Pace</td>
+                      <td class="px-4 py-3 text-slate-600">1.19 minutes (~71 sec) / Q</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">1.20 minutes (72 sec) / Q</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Score Scale</td>
+                      <td class="px-4 py-3 text-slate-600">200–800 (10-pt intervals)</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">Projected 200–800 Scale</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-800">Unscored Items</td>
+                      <td class="px-4 py-3 text-slate-600">4 total (2 pretest Qs per module)</td>
+                      <td class="px-4 py-3 font-semibold text-blue-700">All 8 Qs Scored</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                  <h4 class="font-bold text-blue-900 text-sm">Why Discrete Questions Change Your Strategy</h4>
+                  <p class="text-xs sm:text-sm text-blue-800 mt-1 leading-relaxed">
+                    Unlike older paper tests with long passages and 10+ questions per passage, <strong>all Reading and Writing questions are discrete (independent)</strong>. Each question has its own short passage (25–150 words) and tests one single skill. If one passage feels dense, flag it, make your best educated guess, and move on immediately.
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <h4 class="font-bold text-slate-900 text-sm">Pretest (Unscored) Questions Note (Ch. 7, p. 49)</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    On test day, 4 questions across the R&amp;W section (2 per module) are unscored experimental items being studied by College Board for future tests. Because you cannot tell them apart from operational questions, treat every question with equal focus.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Four Content Domains & Module Question Order -->
+          <div id="coach-tab-domains" class="coach-tab-panel hidden space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Content Domains &amp; Exact Module Sequence (Ch. 7, Tables 2 &amp; 3, pp. 49–50)</h3>
+              <p class="text-sm text-slate-600 mt-1">
+                Notice a crucial insight from Chapter 7: while Table 2 lists Information &amp; Ideas first conceptually, <strong>Table 3 specifies the exact order questions appear in every module</strong>—and our 30% mock test follows this exact sequence!
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Domain 1 in Module Order -->
+              <div class="rounded-xl border-2 border-blue-200 bg-blue-50/40 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold">1st in Module</span>
+                    <span class="text-xs font-semibold text-slate-500">~28% (13–15 Qs)</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 text-base mt-3">Craft and Structure</h4>
+                  <p class="text-xs text-slate-600 mt-1">Tests your understanding of how and why authors write the way they do (Reading skill).</p>
+                  <ul class="mt-3 space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+                    <li><strong>Words in Context</strong> (Mock Q1)</li>
+                    <li><strong>Text Structure &amp; Purpose</strong> (Mock Q2)</li>
+                    <li><strong>Cross-Text Connections</strong> (Mock Q3)</li>
+                  </ul>
+                </div>
+                <div class="mt-4 pt-2 border-t border-blue-100 text-[11px] font-medium text-blue-800">
+                  Grouped by skill in test order
+                </div>
+              </div>
+
+              <!-- Domain 2 in Module Order -->
+              <div class="rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold">2nd in Module</span>
+                    <span class="text-xs font-semibold text-slate-500">~26% (12–14 Qs)</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 text-base mt-3">Information and Ideas</h4>
+                  <p class="text-xs text-slate-600 mt-1">Tests your comprehension, analysis, and reasoning with texts and graphics (Reading skill).</p>
+                  <ul class="mt-3 space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+                    <li><strong>Central Ideas &amp; Details</strong> (Mock Q4)</li>
+                    <li><strong>Command of Evidence</strong> (Textual &amp; Quantitative — Mock Q5)</li>
+                    <li><strong>Inferences</strong> (Mock Q6)</li>
+                  </ul>
+                </div>
+                <div class="mt-4 pt-2 border-t border-indigo-100 text-[11px] font-medium text-indigo-800">
+                  Grouped by skill in test order
+                </div>
+              </div>
+
+              <!-- Domain 3 in Module Order -->
+              <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/40 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">3rd in Module</span>
+                    <span class="text-xs font-semibold text-slate-500">~26% (11–15 Qs)</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 text-base mt-3">Standard English Conventions</h4>
+                  <p class="text-xs text-slate-600 mt-1">Tests editing passages for conventional sentence structure, usage, and punctuation (Writing skill).</p>
+                  <ul class="mt-3 space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+                    <li><strong>Boundaries</strong> (Mock Q7)</li>
+                    <li><strong>Form, Structure, and Sense</strong> (Mock Q8)</li>
+                  </ul>
+                </div>
+                <div class="mt-4 pt-2 border-t border-emerald-100 text-[11px] font-medium text-emerald-800">
+                  Mixed skill order within domain!
+                </div>
+              </div>
+
+              <!-- Domain 4 in Module Order -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-md bg-slate-600 text-white text-xs font-bold">4th in Module</span>
+                    <span class="text-xs font-semibold text-slate-500">~20% (8–12 Qs)</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 text-base mt-3">Expression of Ideas</h4>
+                  <p class="text-xs text-slate-600 mt-1">Tests revising passages to meet specific rhetorical writing goals (Writing skill).</p>
+                  <ul class="mt-3 space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+                    <li><strong>Rhetorical Synthesis</strong></li>
+                    <li><strong>Transitions</strong></li>
+                  </ul>
+                </div>
+                <div class="mt-4 pt-2 border-t border-slate-200 text-[11px] font-medium text-slate-600">
+                  Grouped by skill in test order
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Passages & Informational Graphics -->
+          <div id="coach-tab-passages" class="coach-tab-panel hidden space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Passage Traits &amp; Informational Graphics (Ch. 7, pp. 47–48)</h3>
+              <p class="text-sm text-slate-600 mt-1">Every passage is 25–150 words (single text or paired texts) and carries specific structural traits.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Trait 1: Subject Areas</span>
+                <h4 class="font-bold text-slate-900">4 Academic Disciplines</h4>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                  <li><strong>Literature:</strong> Excerpted from published novels, stories, poems, plays (includes author/year intro).</li>
+                  <li><strong>History / Social Studies:</strong> Written for the test; research reports, sequential/causal/comparative links.</li>
+                  <li><strong>Humanities:</strong> Written for the test; culture, art, language, philosophy.</li>
+                  <li><strong>Science:</strong> Written for the test; biology, chemistry, physics, Earth science hypotheses &amp; data.</li>
+                </ul>
+              </div>
+
+              <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Trait 2: Text Types &amp; Complexity</span>
+                <h4 class="font-bold text-slate-900">Purpose &amp; Reading Level</h4>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                  <li><strong>Literary:</strong> Entertain or enlighten via evocative diction &amp; figurative language.</li>
+                  <li><strong>Informative / Explanatory:</strong> Convey facts or explain processes objectively.</li>
+                  <li><strong>Argumentative:</strong> Convince readers of a claim via logical reasoning &amp; evidence.</li>
+                  <li><strong>Complexity Bands:</strong> Grades 6–8, Grades 9–11, and Grades 12–14 (unlabeled on test).</li>
+                </ul>
+              </div>
+
+              <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Trait 3: Informational Graphics</span>
+                <h4 class="font-bold text-slate-900">Tables, Bar &amp; Line Graphs</h4>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                  <li><strong>3 Formats Only:</strong> Tables, Bar Graphs, and Line Graphs.</li>
+                  <li><strong>3 Tasks:</strong> Locate data, interpret trends/comparisons, or connect data to passage claims.</li>
+                  <li><strong>No Math Calculations:</strong> Calculators are NOT allowed because you never add, subtract, multiply, or divide.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Do's, Don'ts & Strategies -->
+          <div id="coach-tab-dosdonts" class="coach-tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- DO'S -->
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 space-y-3">
+                <div class="flex items-center gap-2 text-emerald-800 font-bold text-base">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+                  <span>Essential Test-Day DO's</span>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                  <li class="flex gap-2">
+                    <span class="font-bold text-emerald-700">1.</span>
+                    <span><strong>Base answers strictly on the text:</strong> Every single detail needed to answer is stated or strongly implied inside the 25–150 word passage (and graphic).</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-emerald-700">2.</span>
+                    <span><strong>Read literary introductory notes:</strong> Author, title, and publication year give vital historical and contextual clues.</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-emerald-700">3.</span>
+                    <span><strong>Use the ABC Answer Eliminator:</strong> Actively cross out distractors that distort, contradict, or go beyond the passage.</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-emerald-700">4.</span>
+                    <span><strong>Flag and keep moving:</strong> Questions are NOT strictly ordered by difficulty—an easy question often follows a hard one. Answer every question (zero guessing penalty).</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- DON'TS -->
+              <div class="rounded-xl border border-rose-200 bg-rose-50/50 p-5 space-y-3">
+                <div class="flex items-center gap-2 text-rose-800 font-bold text-base">
+                  <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">✕</span>
+                  <span>Critical Test-Day DON'Ts</span>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                  <li class="flex gap-2">
+                    <span class="font-bold text-rose-700">1.</span>
+                    <span><strong>DON'T bring in outside knowledge:</strong> Even if you know the science or historical topic, outside facts are classic distractor traps.</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-rose-700">2.</span>
+                    <span><strong>DON'T panic over unfamiliar vocabulary:</strong> Parse sentence structure and contrast words (like <em>while</em>, <em>but</em>, <em>however</em>) to infer the needed meaning.</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-rose-700">3.</span>
+                    <span><strong>DON'T attempt arithmetic on graphics:</strong> You will never have to compute averages, ratios, or sums in the R&amp;W section.</span>
+                  </li>
+                  <li class="flex gap-2">
+                    <span class="font-bold text-rose-700">4.</span>
+                    <span><strong>DON'T leave any question blank:</strong> There is no penalty for wrong answers; always eliminate distractors and submit an educated choice.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODE B: AUTHENTIC BLUEBOOK TEST INTERFACE (R+W MODULE 1 - 30% SCALED)
+       ===================================================================== -->
+  <div id="view-test" class="hidden h-screen flex flex-col bg-white select-none">
+    <!-- Top Bluebook Header -->
+    <header class="bg-white shrink-0 z-20">
+      <div class="px-4 sm:px-6 h-14 flex items-center justify-between relative">
+        <!-- Left: Module Title & Directions -->
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-base sm:text-lg text-slate-900 tracking-tight">R+W Module 1</span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
+            30% Scaled Diagnostic
+          </span>
+          <button onclick="toggleDirectionsDrawer()" class="text-xs text-slate-600 hover:text-slate-900 underline underline-offset-2 hidden sm:inline cursor-pointer">
+            Directions
+          </button>
+        </div>
+
+        <!-- Center: Countdown Timer + Hide/Show Button (Exact Bluebook Look) -->
+        <div class="flex flex-col items-center justify-center">
+          <div id="timer-display" class="font-bold text-lg sm:text-xl text-slate-900 tabular-nums leading-none">
+            09:36
+          </div>
+          <div id="timer-hidden-icon" class="hidden text-slate-500 py-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 3"></path>
+            </svg>
+          </div>
+          <button id="timer-toggle-btn" onclick="toggleTimerVisibility()" class="mt-1 px-2.5 py-0.5 rounded-full border border-slate-400 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 leading-tight cursor-pointer">
+            Hide
+          </button>
+        </div>
+
+        <!-- Right: Coach & Teacher Quick Controls -->
+        <div class="flex items-center gap-2">
+          <button onclick="returnToCoach()" title="Back to Chapter 7 Coach Guide" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            Coach Guide
+          </button>
+          <button onclick="openTeacherModal()" title="Teacher Portal" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Collapsible Directions Banner -->
+      <div id="directions-banner" class="hidden bg-slate-50 border-t border-slate-200 px-6 py-3 text-xs text-slate-700">
+        <div class="max-w-5xl mx-auto flex items-start justify-between gap-4">
+          <p>
+            <strong>Directions:</strong> The questions in this section address a number of important reading and writing skills. Each question includes one or more passages, which may include a table or graph. Read each passage and question carefully, and then choose the best answer to the question based on the passage(s). All questions in this section are multiple-choice with four answer choices. Each question has a single best answer.
+          </p>
+          <button onclick="toggleDirectionsDrawer()" class="text-blue-600 font-semibold shrink-0 cursor-pointer">Close</button>
+        </div>
+      </div>
+
+      <!-- Iconic Bluebook Alternating Dashed Line -->
+      <div class="bluebook-dashed-line"></div>
+    </header>
+
+    <!-- Main Split-Pane Workspace -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative bg-white">
+      <!-- LEFT PANE: PASSAGE & GRAPHIC -->
+      <section id="left-pane" class="w-full md:w-1/2 h-1/2 md:h-full overflow-y-auto pane-scroll px-5 sm:px-10 lg:px-14 py-6 relative transition-all duration-200">
+        <!-- Expand/Collapse Left Pane Button (Matching Screenshot) -->
+        <div class="flex justify-end mb-3">
+          <button onclick="togglePaneExpand('left')" title="Expand/Restore Passage Pane" class="w-7 h-7 rounded border border-slate-300 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shadow-2xs cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Informational Graphic Container (Rendered for Q5) -->
+        <div id="passage-graphic-container" class="hidden mb-6"></div>
+
+        <!-- Passage Text Container -->
+        <div id="passage-text-container" class="sat-passage-font select-text space-y-4 pb-8">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- CENTER VERTICAL DIVIDER -->
+      <div id="center-divider" class="hidden md:flex flex-col items-center justify-start pt-6 w-px bg-slate-300 relative shrink-0">
+        <!-- Divider visual handle -->
+      </div>
+
+      <!-- RIGHT PANE: QUESTION & OPTIONS -->
+      <section id="right-pane" class="w-full md:w-1/2 h-1/2 md:h-full overflow-y-auto pane-scroll px-5 sm:px-10 lg:px-14 py-6 border-t md:border-t-0 border-slate-200 relative transition-all duration-200">
+        <!-- Expand/Collapse Right Pane Button -->
+        <div class="flex justify-start mb-3">
+          <button onclick="togglePaneExpand('right')" title="Expand/Restore Question Pane" class="w-7 h-7 rounded border border-slate-300 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shadow-2xs cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bluebook Question Header Strip -->
+        <div class="bg-slate-100 rounded-t-md flex items-center justify-between pr-2">
+          <div class="flex items-center gap-3">
+            <!-- Black Question Number Box -->
+            <div id="question-number-badge" class="w-8 h-8 bg-slate-900 text-white font-bold text-sm flex items-center justify-center">
+              1
+            </div>
+            <!-- Mark for Review Toggle -->
+            <button id="mark-review-btn" onclick="toggleMarkForReview()" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900 py-1 px-2 rounded cursor-pointer">
+              <svg id="mark-review-icon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span id="mark-review-label">Mark for Review</span>
+            </button>
+          </div>
+
+          <!-- ABC Strikethrough / Answer Eliminator Toggle (Exact Bluebook Icon) -->
+          <button id="eliminator-toggle-btn" onclick="toggleEliminatorMode()" title="Cross out answer choices (Answer Eliminator)"
+            class="px-2 py-0.5 rounded border border-slate-400 bg-white text-xs font-bold text-slate-700 hover:bg-slate-200 transition relative cursor-pointer">
+            <span class="line-through decoration-2">ABC</span>
+          </button>
+        </div>
+        <div class="bluebook-question-bar-dashed mb-5"></div>
+
+        <!-- Question Stem -->
+        <div id="question-stem" class="sat-passage-font font-normal text-slate-900 mb-5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Four Answer Choices -->
+        <div id="options-container" class="space-y-3 pb-10">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Question Navigator Popover (Triggered by Center Footer Pill) -->
+    <div id="navigator-popover" class="hidden fixed inset-0 z-40 flex items-end justify-center pb-16 bg-black/20" onclick="closeNavigatorOnBackdrop(event)">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-md mx-4 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h4 class="font-bold text-slate-900 text-base">R+W Module 1 Questions</h4>
+            <p class="text-xs text-slate-500">30% Scaled Diagnostic (8 Questions)</p>
+          </div>
+          <button onclick="toggleNavigatorPopover()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center justify-around text-xs text-slate-600 bg-slate-50 py-2 px-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-xs border border-dashed border-slate-500 inline-block"></span>
+            <span>Unanswered</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-xs bg-blue-600 inline-block"></span>
+            <span>Answered</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-rose-600 fill-rose-600" viewBox="0 0 24 24">
+              <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span>For Review</span>
+          </div>
+        </div>
+
+        <!-- Question Grid -->
+        <div id="navigator-grid" class="grid grid-cols-4 gap-3 py-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+          <span id="nav-answered-count" class="text-xs font-medium text-slate-600">0 of 8 answered</span>
+          <button onclick="openSubmitConfirmModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Review &amp; Submit Module
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bluebook Footer -->
+    <footer class="bg-white shrink-0 z-20">
+      <div class="bluebook-dashed-line"></div>
+      <div class="px-4 sm:px-6 h-14 flex items-center justify-between">
+        <!-- Left: Student Name -->
+        <div id="footer-student-name" class="font-semibold text-sm sm:text-base text-slate-900 truncate max-w-[130px] sm:max-w-xs">
+          John Doe
+        </div>
+
+        <!-- Center: Question X of 8 Pill -->
+        <button onclick="toggleNavigatorPopover()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+          <span id="footer-question-indicator">Question 1 of 8</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+
+        <!-- Right: Back & Next Buttons -->
+        <div class="flex items-center gap-2">
+          <button id="prev-btn" onclick="goToPrevQuestion()" class="px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Back
+          </button>
+          <button id="next-btn" onclick="goToNextQuestion()" class="px-5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Next
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODE C: END-OF-TEST RESULTS & PDF DOWNLOAD SCREEN
+       ===================================================================== -->
+  <div id="view-results" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">SAT</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Diagnostic Performance Report</h1>
+            <p id="results-student-subtitle" class="text-xs text-slate-500">Student: John Doe</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openTeacherModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+            <span>Teacher Portal</span>
+          </button>
+          <button onclick="retakeTest()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">
+            Retake Test
+          </button>
+        </div>
+      </div>
+      <div class="bluebook-dashed-line"></div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- Top Score & PDF Download Banner -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+              Module Complete • Official Score &amp; Diagnostic Ready
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Your R&amp;W Diagnostic Summary
+            </h2>
+            <p class="text-sm text-slate-600 max-w-2xl">
+              Download your official PDF Performance Report below and submit it to your instructor. Your instructor can upload this exact PDF into the password-protected Teacher Portal to map your missed skills directly to Chapters 8–9.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0 no-print">
+            <button onclick="downloadStudentPDFReport()" class="px-5 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Download PDF Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Metrics Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Raw Accuracy</div>
+            <div id="res-raw-score" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 8 (0%)</div>
+          </div>
+          <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+            <div class="text-xs font-medium text-blue-700">Estimated SAT R&amp;W Score</div>
+            <div id="res-scaled-score" class="text-2xl font-extrabold text-blue-700 mt-1">200 / 800</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Total Time Used</div>
+            <div id="res-time-used" class="text-2xl font-extrabold text-slate-900 mt-1">00:00</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Avg. Pace / Question</div>
+            <div id="res-avg-pace" class="text-2xl font-extrabold text-slate-900 mt-1">0s <span class="text-xs font-normal text-slate-500">(Target: 72s)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Domain Breakdown -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-4">Performance by SAT Content Domain</h3>
+        <div id="res-domain-breakdown" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Question-by-Question Review & Official Rationales -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Detailed Question Review &amp; Official College Board Rationales</h3>
+        <div id="res-questions-list" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODE D: PASSWORD-PROTECTED TEACHER PORTAL & CHAPTER 8–9 ANALYZER
+       ===================================================================== -->
+  <div id="view-teacher" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="bg-slate-900 text-white sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold">Teacher Diagnostic Portal — Chapters 8 &amp; 9 Mapper</h1>
+            <p class="text-xs text-slate-400">Authenticated Instructor Session • Prescriptive Remediation Engine</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exitTeacherPortal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-white border border-slate-700 cursor-pointer">
+            Exit Portal
+          </button>
+        </div>
+      </div>
+      <div class="bluebook-dashed-line"></div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- PDF Upload Dropzone -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold">
+              Instructor Diagnostic Upload
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Upload Student PDF Report to Map Chapters 8–9 Priorities
+            </h2>
+            <p class="text-sm text-slate-600">
+              Upload the PDF report generated at the end of a student's mock test. The engine extracts every question response, timing metric, and domain gap, then ranks the exact pages in <strong>Chapter 8 (Passages, pp. 53–83)</strong> and <strong>Chapter 9 (Informational Graphics, pp. 85–98)</strong> that require immediate instruction.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5">
+            <label for="teacher-pdf-input" class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-blue-300 rounded-2xl bg-blue-50/50 hover:bg-blue-50 transition cursor-pointer p-4 text-center">
+              <svg class="w-9 h-9 text-blue-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span class="text-sm font-bold text-blue-900">Click to Upload Student PDF Report</span>
+              <span class="text-xs text-slate-500 mt-1">Accepts .pdf generated by SAT R&amp;W Coach</span>
+              <input id="teacher-pdf-input" type="file" accept="application/pdf" class="hidden" onchange="handleTeacherPDFUpload(event)" />
+            </label>
+            <div id="teacher-quick-load-current" class="hidden mt-3 text-center">
+              <button onclick="analyzeCurrentSessionInTeacherPortal()" class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">
+                Or load the latest test completed in this browser session →
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="teacher-upload-status" class="hidden mt-4 p-3 rounded-xl text-xs font-medium"></div>
+      </section>
+
+      <!-- Teacher Analysis Output Container -->
+      <div id="teacher-analysis-output" class="hidden space-y-6">
+        <!-- Student Header Summary -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Analyzed Student Report</span>
+              <h3 id="tp-student-name" class="text-2xl font-extrabold text-slate-900 mt-0.5">Student Name</h3>
+              <p id="tp-test-date" class="text-xs text-slate-500 mt-0.5">Completed on —</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-right">
+                <div class="text-[11px] text-slate-500 font-medium">Raw / Scaled</div>
+                <div id="tp-score-badge" class="text-base font-extrabold text-slate-900">—</div>
+              </div>
+              <button onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                Print Lesson Plan
+              </button>
+            </div>
+          </div>
+
+          <!-- Executive Prescriptive Summary -->
+          <div id="tp-executive-summary" class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed">
+          </div>
+        </section>
+
+        <!-- Priority Ranked Chapters 8 & 9 Page Map -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Most Pressing Pages to Address in Chapters 8 &amp; 9</h3>
+              <p class="text-xs text-slate-500">Ranked by diagnostic miss severity, skill weight, and conceptual dependencies.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              High Priority = Immediate Remediation
+            </span>
+          </div>
+
+          <div id="tp-priority-cards" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- Complete 8-Question Diagnostic Matrix -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-x-auto">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Item-by-Item Diagnostic &amp; Curriculum Alignment Matrix</h3>
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-slate-100 text-slate-700 uppercase text-[11px]">
+              <tr>
+                <th class="p-3 border border-slate-200">Q# &amp; ID</th>
+                <th class="p-3 border border-slate-200">Domain &amp; Skill</th>
+                <th class="p-3 border border-slate-200">Passage Trait</th>
+                <th class="p-3 border border-slate-200">Result</th>
+                <th class="p-3 border border-slate-200">Time</th>
+                <th class="p-3 border border-slate-200">Exact Ch. 8–9 Page Mapping</th>
+              </tr>
+            </thead>
+            <tbody id="tp-matrix-tbody" class="divide-y divide-slate-200">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODALS: TEACHER PASSWORD MODAL & SUBMIT CONFIRMATION MODAL
+       ===================================================================== -->
+  <!-- Teacher Password Modal -->
+  <div id="modal-teacher-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Teacher Portal Access</h3>
+            <p class="text-xs text-slate-500">Enter instructor password to unlock PDF analyzer</p>
+          </div>
+        </div>
+        <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="verifyTeacherPassword(event)" class="space-y-3">
+        <div>
+          <label for="teacher-password-input" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="teacher-password-input" type="password" placeholder="Enter instructor password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <p id="teacher-auth-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">
+            Incorrect password. Please verify your credentials.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTeacherModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 cursor-pointer">
+            Unlock Portal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="modal-submit-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="font-bold text-slate-900 text-lg">Submit R+W Module 1?</h3>
+      <p id="submit-confirm-msg" class="text-sm text-slate-600">
+        You have answered 8 of 8 questions. Once submitted, your score report and teacher diagnostic PDF will be generated.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeSubmitConfirmModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+          Return to Test
+        </button>
+        <button onclick="finalizeAndGradeTest()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 cursor-pointer">
+          Submit &amp; View Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Message Toast (Replaces alert() completely) -->
+  <div id="toast-banner" class="hidden fixed bottom-16 right-4 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5">
+    <span id="toast-text">Notification</span>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC, QUESTION BANK & CHAPTER 8–9 MAPPING ENGINE
+       ===================================================================== -->
+  <script>
+    // Configure pdf.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. OFFICIAL 8-QUESTION BENCHMARK DATASET (Ordered per Ch. 7 Table 3)
+    //    Sequence: Craft & Structure -> Information & Ideas -> Standard English Conventions
+    // -------------------------------------------------------------------------
+    const QUESTIONS = [
+      {
+        num: 1,
+        id: "d5ad34f0",
+        domain: "Craft and Structure",
+        skill: "Words in Context",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `<p>The results of randomized clinical trials testing the efficacy of common medical interventions sometimes fail to <span class="inline-block border-b-2 border-slate-800 w-24 align-baseline"></span> conclusions that practitioners reach based on their real-world observations of patients. While there are several possible reasons for this, one is that practitioners may overlook confounding variables that account for the results they attribute to the interventions in question.</p>`,
+        stem: "Which choice completes the text with the most logical and precise word or phrase?",
+        options: {
+          A: "circumvent",
+          B: "corroborate",
+          C: "disseminate",
+          D: "implement"
+        },
+        correct: "B",
+        rationale: "Choice B is the best answer because in this context, 'corroborate' means confirm or support with evidence. Clinical trials rule out confounding variables, so they may fail to confirm conclusions practitioners reach from real-world observations. Choices A ('circumvent'), C ('disseminate'), and D ('implement') do not logically fit what clinical trial results do to practitioners' conclusions.",
+        remediation: {
+          priorityWeight: 3,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 56–57",
+              title: "Vocabulary Strategy & Using Context Clues",
+              focus: "Using surrounding sentence structure and known words to deduce precise meaning rather than guessing."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 60–62 & 65–69",
+              title: "Science Passages & Structural Connectives ('While')",
+              focus: "Parsing causal and contrastive connectives ('While there are several possible reasons...') in scientific research summaries."
+            }
+          ],
+          actionStep: "Have the student underline contrast triggers ('While') and paraphrase the relationship between clinical trials and real-world observations before looking at the four vocabulary options."
+        }
+      },
+      {
+        num: 2,
+        id: "e818241b",
+        domain: "Craft and Structure",
+        skill: "Text Structure and Purpose",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `<p>Astronomers are confident that the star Betelgeuse will eventually consume all the helium in its core and explode in a supernova. They are much less confident, however, about when this will happen, since that depends on internal characteristics of Betelgeuse that are largely unknown. Astrophysicist Sarafina El-Badry Nance and colleagues recently investigated whether acoustic waves in the star could be used to determine internal stellar states but concluded that this method could not sufficiently reveal Betelgeuse's internal characteristics to allow its evolutionary state to be firmly fixed.</p>`,
+        stem: "Which choice best describes the function of the second sentence in the overall structure of the text?",
+        options: {
+          A: "It describes a serious limitation of the method used by Nance and colleagues.",
+          B: "It presents the central finding reported by Nance and colleagues.",
+          C: "It identifies the problem that Nance and colleagues attempted to solve but did not.",
+          D: "It explains how the work of Nance and colleagues was received by others in the field."
+        },
+        correct: "C",
+        rationale: "Choice C is the best answer. Sentence 1 states what astronomers know (Betelgeuse will explode). Sentence 2 introduces the problem (unknown internal characteristics prevent knowing when). Sentence 3 explains Nance and colleagues' unsuccessful attempt to determine those internal characteristics. Thus, Sentence 2 identifies the problem they attempted to solve but did not.",
+        remediation: {
+          priorityWeight: 3,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 65–69",
+              title: "Science Passages & Research Report Elements",
+              focus: "Identifying the research problem/question vs. methodology and findings across multi-sentence science texts."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 54, 70",
+              title: "Determining Main Purpose & Structural Analysis",
+              focus: "Distinguishing why an author includes a specific sentence (identifying a gap/problem) from the study's final finding."
+            }
+          ],
+          actionStep: "Practice sentence-by-sentence structural mapping (Background → Problem/Gap → Research Attempt & Outcome) using the Chapter 8 science sample framework (pp. 66–68)."
+        }
+      },
+      {
+        num: 3,
+        id: "a87c3925",
+        domain: "Craft and Structure",
+        skill: "Cross-Text Connections",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `
+          <div class="space-y-4">
+            <div>
+              <p class="font-bold text-sm uppercase tracking-wide text-slate-700 mb-1">Text 1</p>
+              <p>Soy sauce, made from fermented soybeans, is noted for its umami flavor. Umami—one of the five basic tastes along with sweet, bitter, salty, and sour—was formally classified when its taste receptors were discovered in the 2000s. In 2007, to define the pure umami flavor scientists Rie Ishii and Michael O'Mahony used broths made from shiitake mushrooms and kombu seaweed, and two panels of Japanese and US judges closely agreed on a description of the taste.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-200">
+              <p class="font-bold text-sm uppercase tracking-wide text-slate-700 mb-1">Text 2</p>
+              <p>A 2022 experiment by Manon Jünger et al. led to a greater understanding of soy sauce's flavor profile. The team initially presented a mixture of compounds with low molecular weights to taste testers who found it was not as salty or bitter as real soy sauce. Further analysis of soy sauce identified proteins, including dipeptides, that enhanced umami flavor and also contributed to saltiness. The team then made a mix of 50 chemical compounds that re-created soy sauce's flavor.</p>
+            </div>
+          </div>
+        `,
+        stem: "Based on the texts, if Ishii and O'Mahony (Text 1) and Jünger et al. (Text 2) were aware of the findings of both experiments, they would most likely agree with which statement?",
+        options: {
+          A: "On average, the diets of people in the United States tend to have fewer foods that contain certain dipeptides than the diets of people in Japan have.",
+          B: "Chemical compounds that activate both the umami and salty taste receptors tend to have a higher molecular weight than those that only activate umami taste receptors.",
+          C: "Fermentation introduces proteins responsible for the increase of umami flavor in soy sauce, and those proteins also increase the perception of saltiness.",
+          D: "The broths in the 2007 experiment most likely did not have a substantial amount of the dipeptides that played a key part in the 2022 experiment."
+        },
+        correct: "D",
+        rationale: "Choice D is the best answer. Ishii and O'Mahony (Text 1) used mushroom and seaweed broths to isolate 'pure umami' flavor, whereas Jünger et al. (Text 2) found that dipeptides in soy sauce enhanced umami AND contributed to saltiness. Therefore, the pure-umami broths in Text 1 likely lacked substantial amounts of those saltiness-contributing dipeptides.",
+        remediation: {
+          priorityWeight: 3,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 53, 65–69",
+              title: "Paired Passages & Comparative Relationships in Science",
+              focus: "Synthesizing experimental variables across two texts (pure umami broth vs. soy sauce dipeptides) without extrapolating unsupported claims."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 80–83",
+              title: "High Text Complexity & Keys to Success",
+              focus: "Eliminating distractors that introduce outside/unsupported comparisons (diets in US vs. Japan, fermentation mechanisms)."
+            }
+          ],
+          actionStep: "Drill paired-text synthesis by summarizing Text 1's experimental goal and Text 2's experimental finding in one sentence each before evaluating cross-text agreement."
+        }
+      },
+      {
+        num: 4,
+        id: "ed314256",
+        domain: "Information and Ideas",
+        skill: "Central Ideas and Details",
+        difficulty: "Hard",
+        subjectArea: "Humanities",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `<p>The most recent iteration of the immersive theater experience <em>Sleep No More</em>, which premiered in New York City in 2011, transforms its performance space—a five-story warehouse—into a 1930s-era hotel. Audience members, who wander through the labyrinthine venue at their own pace and follow the actors as they play out simultaneous, interweaving narrative loops, confront the impossibility of experiencing the production in its entirety. The play's refusal of narrative coherence thus hinges on the sense of spatial fragmentation that the venue's immense and intricate layout generates.</p>`,
+        stem: "What does the text most strongly suggest about <em>Sleep No More</em>'s use of its performance space?",
+        options: {
+          A: "The choice of a New York City venue likely enabled the play's creators to experiment with the use of theatrical space in a way that venues from earlier productions could not.",
+          B: "Audience members likely find the experience of the play disappointing because they generally cannot make their way through the entire venue.",
+          C: "The production's dependence on a particular performance environment would likely make it difficult to reproduce exactly in a different theatrical space.",
+          D: "Audience members who navigate the space according to a recommended itinerary will likely have a better grasp of the play's narrative than audience members who depart from that itinerary."
+        },
+        correct: "C",
+        rationale: "Choice C is the best answer. The text emphasizes that the play's central artistic effect ('refusal of narrative coherence') 'hinges on the sense of spatial fragmentation that the venue's immense and intricate layout generates.' Because the production depends so heavily on this specific five-story labyrinthine warehouse layout, reproducing it identically in a different space would be difficult.",
+        remediation: {
+          priorityWeight: 2,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 63–65",
+              title: "Humanities Passages: Analyzing Art, Theater & Culture",
+              focus: "Tracing how humanities texts analyze artistic choices and cause-effect relationships ('hinges on')."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 73–75",
+              title: "Informative/Explanatory Passages: Central Idea & Details",
+              focus: "Distinguishing what is strongly implied by central details from unstated assumptions (e.g., audience disappointment or recommended itineraries)."
+            }
+          ],
+          actionStep: "Review the Humanities sample analysis (pp. 63–65) and practice isolating causal verbs ('hinges on', 'generates') to identify central ideas."
+        }
+      },
+      {
+        num: 5,
+        id: "a15b3219",
+        domain: "Information and Ideas",
+        skill: "Command of Evidence (Quantitative)",
+        difficulty: "Hard",
+        subjectArea: "History/Social Studies",
+        textType: "Informative/Explanatory",
+        hasGraphic: true,
+        graphicSVG: `
+          <div class="border border-slate-300 rounded-lg p-4 bg-white shadow-2xs">
+            <div class="text-center font-bold text-sm text-slate-900 mb-2">
+              Municipalities' Responses to Inquiries about Potential Incentives for Firm
+            </div>
+            <svg viewBox="0 0 460 285" class="w-full h-auto max-h-72 mx-auto" role="img" aria-label="Bar graph showing Municipalities' Responses to Inquiries about Potential Incentives for Firm">
+              <!-- Y-axis gridlines & labels -->
+              <g stroke="#cbd5e1" stroke-width="1">
+                <line x1="65" y1="20" x2="435" y2="20" />
+                <line x1="65" y1="33.8" x2="435" y2="33.8" />
+                <line x1="65" y1="47.7" x2="435" y2="47.7" />
+                <line x1="65" y1="61.5" x2="435" y2="61.5" />
+                <line x1="65" y1="75.4" x2="435" y2="75.4" />
+                <line x1="65" y1="89.2" x2="435" y2="89.2" />
+                <line x1="65" y1="103.1" x2="435" y2="103.1" />
+                <line x1="65" y1="116.9" x2="435" y2="116.9" />
+                <line x1="65" y1="130.8" x2="435" y2="130.8" />
+                <line x1="65" y1="144.6" x2="435" y2="144.6" />
+                <line x1="65" y1="158.5" x2="435" y2="158.5" />
+                <line x1="65" y1="172.3" x2="435" y2="172.3" />
+                <line x1="65" y1="186.2" x2="435" y2="186.2" />
+                <line x1="65" y1="200" x2="435" y2="200" stroke="#334155" stroke-width="1.2" />
+              </g>
+              <line x1="65" y1="20" x2="65" y2="200" stroke="#334155" stroke-width="1.2" />
+
+              <!-- Y-axis numeric labels -->
+              <g font-family="Inter, sans-serif" font-size="10" fill="#1e293b" text-anchor="end">
+                <text x="58" y="23">1,300</text>
+                <text x="58" y="37">1,200</text>
+                <text x="58" y="51">1,100</text>
+                <text x="58" y="65">1,000</text>
+                <text x="58" y="79">900</text>
+                <text x="58" y="93">800</text>
+                <text x="58" y="106">700</text>
+                <text x="58" y="120">600</text>
+                <text x="58" y="134">500</text>
+                <text x="58" y="148">400</text>
+                <text x="58" y="162">300</text>
+                <text x="58" y="176">200</text>
+                <text x="58" y="190">100</text>
+                <text x="58" y="203">0</text>
+              </g>
+
+              <!-- Y-axis Title -->
+              <text x="16" y="110" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e293b" transform="rotate(-90 16 110)" text-anchor="middle">
+                Number of municipalities
+              </text>
+
+              <!-- Bars Group 1: no response (~1250 vs ~1245) -->
+              <rect x="92" y="26.9" width="32" height="173.1" fill="#a8a29e" stroke="#1e293b" stroke-width="1" />
+              <rect x="124" y="27.6" width="32" height="172.4" fill="#27272a" stroke="#1e293b" stroke-width="1" />
+
+              <!-- Bars Group 2: responded to inquiry (~205 vs ~202) -->
+              <rect x="215" y="171.6" width="32" height="28.4" fill="#a8a29e" stroke="#1e293b" stroke-width="1" />
+              <rect x="247" y="172.0" width="32" height="28.0" fill="#27272a" stroke="#1e293b" stroke-width="1" />
+
+              <!-- Bars Group 3: offered incentive (~125 vs ~120) -->
+              <rect x="338" y="182.7" width="32" height="17.3" fill="#a8a29e" stroke="#1e293b" stroke-width="1" />
+              <rect x="370" y="183.4" width="32" height="16.6" fill="#27272a" stroke="#1e293b" stroke-width="1" />
+
+              <!-- X-axis Category Labels -->
+              <g font-family="Inter, sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">
+                <text x="124" y="217">no response</text>
+                <text x="247" y="217">responded to inquiry</text>
+                <text x="370" y="217">offered incentive</text>
+              </g>
+
+              <!-- Legend Box -->
+              <rect x="115" y="232" width="245" height="44" fill="#ffffff" stroke="#64748b" stroke-width="1" />
+              <rect x="126" y="240" width="11" height="11" fill="#a8a29e" stroke="#1e293b" stroke-width="1" />
+              <text x="144" y="249" font-family="Inter, sans-serif" font-size="10.5" fill="#1e293b">announcement before election</text>
+              <rect x="126" y="258" width="11" height="11" fill="#27272a" stroke="#1e293b" stroke-width="1" />
+              <text x="144" y="267" font-family="Inter, sans-serif" font-size="10.5" fill="#1e293b">announcement after election</text>
+            </svg>
+          </div>
+        `,
+        passageHTML: `<p>In the United States, firms often seek incentives from municipal governments to expand to those municipalities. A team of political scientists hypothesized that municipalities are much more likely to respond to firms and offer incentives if expansions can be announced in time to benefit local elected officials than if they can't. The team contacted officials in thousands of municipalities, inquiring about incentives for a firm looking to expand and indicating that the firm would announce its expansion on a date either just before or just after the next election.</p>`,
+        stem: "Which choice best describes data from the graph that weaken the team's hypothesis?",
+        options: {
+          A: "A large majority of the municipalities that received an inquiry mentioning plans for an announcement before the next election didn't respond to the inquiry.",
+          B: "The proportion of municipalities that responded to the inquiry or offered incentives didn't substantially differ across the announcement timing conditions.",
+          C: "Only around half the municipalities that responded to inquiries mentioning plans for an announcement before the next election offered incentives.",
+          D: "Of the municipalities that received an inquiry mentioning plans for an announcement date after the next election, more than 1,200 didn't respond and only around 100 offered incentives."
+        },
+        correct: "B",
+        rationale: "Choice B is the best answer. The political scientists hypothesized that municipalities would be much more likely to respond and offer incentives when an expansion could be announced before an election. However, the bar graph shows virtually identical bar heights (~200 responded, ~100 offered incentive) whether the announcement was before or after the election, directly weakening the hypothesis.",
+        remediation: {
+          priorityWeight: 4,
+          chapters: [
+            {
+              chapter: "Chapter 9",
+              pages: "pp. 91–94 (Exact Walkthrough on pp. 93–94!)",
+              title: "Bar Graphs & Informational Graphic Sample 5",
+              focus: "This exact graph is analyzed step-by-step in Chapter 9 (Informational Graphic Sample 5, pp. 93–94): comparing paired bars across conditions rather than isolating a single bar."
+            },
+            {
+              chapter: "Chapter 9",
+              pages: "pp. 86–88 & 97",
+              title: "Common Features of Graphics & Connecting Data to Hypotheses",
+              focus: "Reading titles, y-axis scales, and legends to evaluate whether data support or refute a passage's hypothesis."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 58–62",
+              title: "History/Social Studies Passages: Research Hypotheses",
+              focus: "Identifying comparative hypotheses ('much more likely... than if they can't') in social science studies."
+            }
+          ],
+          actionStep: "Assign Chapter 9, pp. 93–94 ('Informational Graphic Sample 5') immediately—it walks through this exact political science bar graph and shows why single-condition distractors (Choices A, C, D) fail to test a comparative hypothesis."
+        }
+      },
+      {
+        num: 6,
+        id: "f1bfbed3",
+        domain: "Information and Ideas",
+        skill: "Inferences",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Argumentative",
+        hasGraphic: false,
+        passageHTML: `<p>Marta Coll and colleagues' 2010 Mediterranean Sea biodiversity census reported approximately 17,000 species, nearly double the number reported in Carlo Bianchi and Carla Morri's 2000 census—a difference only partly attributable to the description of new invertebrate species in the interim. Another factor is that the morphological variability of microorganisms is poorly understood compared to that of vertebrates, invertebrates, plants, and algae, creating uncertainty about how to evaluate microorganisms as species. Researchers' decisions on such matters therefore can be highly consequential. Indeed, the two censuses reported similar counts of vertebrate, plant, and algal species, suggesting that <span class="inline-block border-b-2 border-slate-800 w-24 align-baseline"></span></p>`,
+        stem: "Which choice most logically completes the text?",
+        options: {
+          A: "Coll and colleagues reported a much higher number of species than Bianchi and Morri did largely due to the inclusion of invertebrate species that had not been described at the time of Bianchi and Morri's census.",
+          B: "some differences observed in microorganisms may have been treated as variations within species by Bianchi and Morri but treated as indicative of distinct species by Coll and colleagues.",
+          C: "Bianchi and Morri may have been less sensitive to the degree of morphological variation displayed within a typical species of microorganism than Coll and colleagues were.",
+          D: "the absence of clarity regarding how to differentiate among species of microorganisms may have resulted in Coll and colleagues underestimating the number of microorganism species."
+        },
+        correct: "B",
+        rationale: "Choice B is the best answer. Coll et al. reported nearly double the species of Bianchi & Morri, yet vertebrate, plant, and algal counts were similar and new invertebrates only partly explain the gap. Because microorganism morphological variability is poorly understood, Coll et al. likely classified variations as distinct species whereas Bianchi & Morri treated them as within-species variations.",
+        remediation: {
+          priorityWeight: 3,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 65–69",
+              title: "Science Passages: Data, Findings & Text-Based Inferences",
+              focus: "Synthesizing comparative data across two studies to deduce the logical explanation for a discrepancy."
+            },
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 75–79 & 83",
+              title: "Argumentative Logical Reasoning ('Indeed', 'therefore') & Keys to Success",
+              focus: "Tracing logical connectives to complete an evidence-based inference without reversing causal direction (Choice C) or contradicting the trend (Choice D)."
+            }
+          ],
+          actionStep: "Have the student map out the elimination equation: Total Gap (17,000 vs. ~8,500) − Similar Groups (Vertebrates/Plants/Algae) − Partial Explanation (New Invertebrates) = Microorganism Classification Differences."
+        }
+      },
+      {
+        num: 7,
+        id: "59a246dc",
+        domain: "Standard English Conventions",
+        skill: "Boundaries",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `<p>When external forces are applied to common glass made from silicates, energy builds up around minuscule defects in the material, resulting in fractures. Recently, engineer Erkka Frankberg of Tampere University in Finland used the chemical <span class="inline-block border-b-2 border-slate-800 w-24 align-baseline"></span> to make a glassy solid that can withstand higher strain than silicate glass can before fracturing.</p>`,
+        stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+        options: {
+          A: "compound, aluminum oxide",
+          B: "compound aluminum oxide,",
+          C: "compound, aluminum oxide,",
+          D: "compound aluminum oxide"
+        },
+        correct: "D",
+        rationale: "Choice D is the best answer. The noun phrase 'aluminum oxide' is a restrictive appositive that provides essential identifying information specifying which chemical compound was used. Restrictive appositives must not be set off with commas.",
+        remediation: {
+          priorityWeight: 2,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 60–62",
+              title: "Parsing Sentence Structure, Phrases & Clauses",
+              focus: "Breaking complex scientific sentences into core subject-verb-object clauses to recognize essential noun modifiers."
+            },
+            {
+              chapter: "Chapter 7",
+              pages: "p. 49",
+              title: "Standard English Conventions: Boundaries Overview",
+              focus: "Understanding punctuation rules around restrictive vs. nonrestrictive noun phrases (no comma between 'the chemical compound' and 'aluminum oxide')."
+            }
+          ],
+          actionStep: "Test appositive necessity: remove 'aluminum oxide'—'used the chemical compound to make a glassy solid' is incomplete without specifying the compound, proving it is restrictive and requires zero commas."
+        }
+      },
+      {
+        num: 8,
+        id: "e060dd6b",
+        domain: "Standard English Conventions",
+        skill: "Form, Structure, and Sense",
+        difficulty: "Hard",
+        subjectArea: "Science",
+        textType: "Informative/Explanatory",
+        hasGraphic: false,
+        passageHTML: `<p>Recordings of electrical activity in the brain, <span class="inline-block border-b-2 border-slate-800 w-24 align-baseline"></span> increased activity in brain areas associated with suppressing motor functions.</p>`,
+        stem: "Which choice completes the text so that it conforms to the conventions of Standard English?",
+        options: {
+          A: "electrograms show that while responding to hypothetical match scenarios, the most highly skilled soccer players have",
+          B: "the most highly skilled soccer players responding to hypothetical match scenarios have electrograms that show",
+          C: "responses to hypothetical match scenarios show that the most highly skilled soccer players have electrograms with",
+          D: "hypothetical match scenario responses show that the most highly skilled soccer players captured in electrograms have"
+        },
+        correct: "A",
+        rationale: "Choice A is the best answer. The introductory modifying phrase 'Recordings of electrical activity in the brain' describes 'electrograms.' Placing 'electrograms' immediately after the comma avoids a dangling modifier (unlike Choices B, C, and D, which illogically equate soccer players or scenario responses with brain recordings).",
+        remediation: {
+          priorityWeight: 2,
+          chapters: [
+            {
+              chapter: "Chapter 8",
+              pages: "pp. 56–57 & 60–62",
+              title: "Parsing Syntax & Subject-Modifier Relationships",
+              focus: "Identifying what an introductory descriptive phrase modifies and ensuring the grammatical subject immediately follows the comma."
+            },
+            {
+              chapter: "Chapter 7",
+              pages: "p. 49",
+              title: "Standard English Conventions: Form, Structure, and Sense",
+              focus: "Recognizing that Standard English Conventions questions appear in mixed skill order near the end of each module."
+            }
+          ],
+          actionStep: "Apply the 'Who/What is it?' modifier rule: ask 'What are recordings of electrical activity in the brain?' Answer: 'electrograms'—so 'electrograms' must be the very first word after the comma."
+        }
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const TOTAL_SECONDS = 9 * 60 + 36; // 09:36 (Exact 30% of 32 minutes = 576 seconds)
+    let state = {
+      studentName: "John Doe",
+      currentQIndex: 0,
+      answers: Array(QUESTIONS.length).fill(null),
+      flagged: Array(QUESTIONS.length).fill(false),
+      eliminated: Array.from({ length: QUESTIONS.length }, () => ({ A: false, B: false, C: false, D: false })),
+      eliminatorMode: false,
+      timeRemaining: TOTAL_SECONDS,
+      timerInterval: null,
+      timerHidden: false,
+      questionTimeSpent: Array(QUESTIONS.length).fill(0),
+      lastTimestamp: null,
+      expandedPane: null, // 'left' | 'right' | null
+      latestCompletedReport: null
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. VIEW NAVIGATION & COACH TABS
+    // -------------------------------------------------------------------------
+    function showView(viewId) {
+      ["view-coach", "view-test", "view-results", "view-teacher"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(viewId).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function switchCoachTab(tabName) {
+      document.querySelectorAll(".coach-tab-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`coach-tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".coach-tab-btn").forEach(btn => {
+        btn.classList.remove("bg-white", "text-blue-600", "border-t", "border-x", "border-slate-200", "-mb-px");
+        btn.classList.add("text-slate-600");
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add("bg-white", "text-blue-600", "border-t", "border-x", "border-slate-200", "-mb-px");
+      activeBtn.classList.remove("text-slate-600");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast-banner");
+      document.getElementById("toast-text").textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3500);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MOCK TEST LIFECYCLE & BLUEBOOK INTERFACE CONTROLS
+    // -------------------------------------------------------------------------
+    function startMockTest() {
+      const nameInput = document.getElementById("student-name-input").value.trim();
+      state.studentName = nameInput || "John Doe";
+      document.getElementById("footer-student-name").textContent = state.studentName;
+
+      // Reset test state
+      state.currentQIndex = 0;
+      state.answers = Array(QUESTIONS.length).fill(null);
+      state.flagged = Array(QUESTIONS.length).fill(false);
+      state.eliminated = Array.from({ length: QUESTIONS.length }, () => ({ A: false, B: false, C: false, D: false }));
+      state.eliminatorMode = false;
+      state.timeRemaining = TOTAL_SECONDS;
+      state.questionTimeSpent = Array(QUESTIONS.length).fill(0);
+      state.lastTimestamp = Date.now();
+      state.expandedPane = null;
+      applyPaneLayout();
+
+      showView("view-test");
+      renderQuestion(0);
+      startTimer();
+    }
+
+    function retakeTest() {
+      startMockTest();
+    }
+
+    function returnToCoach() {
+      recordCurrentQuestionTime();
+      clearInterval(state.timerInterval);
+      showView("view-coach");
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        if (state.timeRemaining > 0) {
+          state.timeRemaining--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(state.timerInterval);
+          showToast("Time expired! Automatically submitting R+W Module 1...");
+          finalizeAndGradeTest();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.timeRemaining / 60);
+      const secs = state.timeRemaining % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const el = document.getElementById("timer-display");
+      el.textContent = formatted;
+      if (state.timeRemaining <= 60) {
+        el.classList.add("text-rose-600");
+        el.classList.remove("text-slate-900");
+      } else {
+        el.classList.remove("text-rose-600");
+        el.classList.add("text-slate-900");
+      }
+    }
+
+    function toggleTimerVisibility() {
+      state.timerHidden = !state.timerHidden;
+      const display = document.getElementById("timer-display");
+      const icon = document.getElementById("timer-hidden-icon");
+      const btn = document.getElementById("timer-toggle-btn");
+      if (state.timerHidden) {
+        display.classList.add("hidden");
+        icon.classList.remove("hidden");
+        btn.textContent = "Show";
+      } else {
+        display.classList.remove("hidden");
+        icon.classList.add("hidden");
+        btn.textContent = "Hide";
+      }
+    }
+
+    function toggleDirectionsDrawer() {
+      document.getElementById("directions-banner").classList.toggle("hidden");
+    }
+
+    function togglePaneExpand(pane) {
+      if (state.expandedPane === pane) {
+        state.expandedPane = null;
+      } else {
+        state.expandedPane = pane;
+      }
+      applyPaneLayout();
+    }
+
+    function applyPaneLayout() {
+      const left = document.getElementById("left-pane");
+      const right = document.getElementById("right-pane");
+      left.classList.remove("hidden", "md:w-1/2", "md:w-full");
+      right.classList.remove("hidden", "md:w-1/2", "md:w-full");
+
+      if (state.expandedPane === "left") {
+        left.classList.add("md:w-full");
+        right.classList.add("hidden");
+      } else if (state.expandedPane === "right") {
+        right.classList.add("md:w-full");
+        left.classList.add("hidden");
+      } else {
+        left.classList.add("md:w-1/2");
+        right.classList.add("md:w-1/2");
+      }
+    }
+
+    function recordCurrentQuestionTime() {
+      if (state.lastTimestamp) {
+        const elapsedSec = Math.round((Date.now() - state.lastTimestamp) / 1000);
+        state.questionTimeSpent[state.currentQIndex] += Math.max(0, elapsedSec);
+      }
+      state.lastTimestamp = Date.now();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. QUESTION RENDERING, ELIMINATOR, REVIEW FLAGS & POPOVER NAVIGATOR
+    // -------------------------------------------------------------------------
+    function renderQuestion(index) {
+      recordCurrentQuestionTime();
+      state.currentQIndex = index;
+      const q = QUESTIONS[index];
+
+      // Header badge & footer indicator
+      document.getElementById("question-number-badge").textContent = q.num;
+      document.getElementById("footer-question-indicator").textContent = `Question ${q.num} of ${QUESTIONS.length}`;
+
+      // Mark for Review state
+      const isFlagged = state.flagged[index];
+      const flagIcon = document.getElementById("mark-review-icon");
+      const flagLabel = document.getElementById("mark-review-label");
+      if (isFlagged) {
+        flagIcon.classList.remove("text-slate-600");
+        flagIcon.classList.add("text-rose-600", "fill-rose-600");
+        flagLabel.textContent = "Marked for Review";
+        flagLabel.classList.add("text-rose-700", "font-semibold");
+      } else {
+        flagIcon.classList.add("text-slate-600");
+        flagIcon.classList.remove("text-rose-600", "fill-rose-600");
+        flagLabel.textContent = "Mark for Review";
+        flagLabel.classList.remove("text-rose-700", "font-semibold");
+      }
+
+      // Eliminator toggle styling
+      const elimBtn = document.getElementById("eliminator-toggle-btn");
+      if (state.eliminatorMode) {
+        elimBtn.classList.add("bg-slate-900", "text-white", "border-slate-900");
+        elimBtn.classList.remove("bg-white", "text-slate-700");
+      } else {
+        elimBtn.classList.remove("bg-slate-900", "text-white", "border-slate-900");
+        elimBtn.classList.add("bg-white", "text-slate-700");
+      }
+
+      // Left Pane: Graphic + Passage
+      const graphicContainer = document.getElementById("passage-graphic-container");
+      if (q.hasGraphic && q.graphicSVG) {
+        graphicContainer.innerHTML = q.graphicSVG;
+        graphicContainer.classList.remove("hidden");
+      } else {
+        graphicContainer.innerHTML = "";
+        graphicContainer.classList.add("hidden");
+      }
+      document.getElementById("passage-text-container").innerHTML = q.passageHTML;
+
+      // Right Pane: Stem & Options
+      document.getElementById("question-stem").innerHTML = q.stem;
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      ["A", "B", "C", "D"].forEach(letter => {
+        const isSelected = state.answers[index] === letter;
+        const isElim = state.eliminated[index][letter];
+
+        const row = document.createElement("div");
+        row.className = `flex items-center gap-2.5 ${isElim ? "choice-eliminated" : ""}`;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => selectOption(letter);
+        card.className = `choice-card-inner relative flex-1 text-left rounded-lg border-2 px-4 py-3 flex items-start gap-3.5 transition cursor-pointer ${
+          isSelected
+            ? "border-blue-600 bg-blue-50/70 shadow-2xs"
+            : "border-slate-300 bg-white hover:border-slate-500"
+        }`;
+
+        const badge = document.createElement("span");
+        badge.className = `w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+          isSelected
+            ? "bg-blue-600 text-white border-blue-600"
+            : "bg-white text-slate-800 border-slate-500"
+        }`;
+        badge.textContent = letter;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "sat-passage-font text-[0.98rem] leading-snug text-slate-900";
+        textSpan.textContent = q.options[letter];
+
+        card.appendChild(badge);
+        card.appendChild(textSpan);
+        row.appendChild(card);
+
+        // Show Bluebook strikethrough button on the right when ABC eliminator mode is active
+        if (state.eliminatorMode) {
+          const strikeBtn = document.createElement("button");
+          strikeBtn.type = "button";
+          strikeBtn.onclick = () => toggleEliminateChoice(letter);
+          strikeBtn.title = isElim ? `Undo eliminate ${letter}` : `Eliminate choice ${letter}`;
+          strikeBtn.className = `w-7 h-7 rounded-full border text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer ${
+            isElim
+              ? "bg-slate-800 text-white border-slate-800"
+              : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+          }`;
+          strikeBtn.innerHTML = isElim ? "↺" : `<span class="line-through">${letter}</span>`;
+          row.appendChild(strikeBtn);
+        }
+
+        optionsContainer.appendChild(row);
+      });
+
+      // Update Back / Next buttons
+      document.getElementById("prev-btn").disabled = index === 0;
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = index === QUESTIONS.length - 1 ? "Submit" : "Next";
+    }
+
+    function selectOption(letter) {
+      // Un-eliminate if user clicks an eliminated option directly
+      if (state.eliminated[state.currentQIndex][letter]) {
+        state.eliminated[state.currentQIndex][letter] = false;
+      }
+      state.answers[state.currentQIndex] = letter;
+      renderQuestion(state.currentQIndex);
+    }
+
+    function toggleEliminatorMode() {
+      state.eliminatorMode = !state.eliminatorMode;
+      renderQuestion(state.currentQIndex);
+    }
+
+    function toggleEliminateChoice(letter) {
+      const idx = state.currentQIndex;
+      state.eliminated[idx][letter] = !state.eliminated[idx][letter];
+      if (state.eliminated[idx][letter] && state.answers[idx] === letter) {
+        state.answers[idx] = null;
+      }
+      renderQuestion(idx);
+    }
+
+    function toggleMarkForReview() {
+      const idx = state.currentQIndex;
+      state.flagged[idx] = !state.flagged[idx];
+      renderQuestion(idx);
+    }
+
+    function goToPrevQuestion() {
+      if (state.currentQIndex > 0) {
+        renderQuestion(state.currentQIndex - 1);
+      }
+    }
+
+    function goToNextQuestion() {
+      if (state.currentQIndex < QUESTIONS.length - 1) {
+        renderQuestion(state.currentQIndex + 1);
+      } else {
+        openSubmitConfirmModal();
+      }
+    }
+
+    function toggleNavigatorPopover() {
+      const popover = document.getElementById("navigator-popover");
+      const isHidden = popover.classList.contains("hidden");
+      if (isHidden) {
+        renderNavigatorGrid();
+        popover.classList.remove("hidden");
+      } else {
+        popover.classList.add("hidden");
+      }
+    }
+
+    function closeNavigatorOnBackdrop(e) {
+      if (e.target.id === "navigator-popover") {
+        toggleNavigatorPopover();
+      }
+    }
+
+    function renderNavigatorGrid() {
+      const grid = document.getElementById("navigator-grid");
+      grid.innerHTML = "";
+      let answeredCount = 0;
+
+      QUESTIONS.forEach((q, idx) => {
+        const isAnswered = state.answers[idx] !== null;
+        if (isAnswered) answeredCount++;
+        const isCurrent = idx === state.currentQIndex;
+        const isFlagged = state.flagged[idx];
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => {
+          toggleNavigatorPopover();
+          renderQuestion(idx);
+        };
+        btn.className = `relative h-11 rounded-lg font-bold text-sm flex items-center justify-center transition cursor-pointer ${
+          isAnswered
+            ? "bg-blue-600 text-white border border-blue-700"
+            : "bg-white text-slate-800 border border-dashed border-slate-500 hover:bg-slate-50"
+        } ${isCurrent ? "ring-2 ring-offset-2 ring-slate-900" : ""}`;
+
+        btn.textContent = q.num;
+
+        if (isFlagged) {
+          const ribbon = document.createElement("span");
+          ribbon.className = "absolute -top-1.5 -right-1.5";
+          ribbon.innerHTML = `<svg class="w-4 h-4 text-rose-600 fill-rose-600 drop-shadow-2xs" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`;
+          btn.appendChild(ribbon);
+        }
+
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("nav-answered-count").textContent = `${answeredCount} of ${QUESTIONS.length} answered`;
+    }
+
+    function openSubmitConfirmModal() {
+      document.getElementById("navigator-popover").classList.add("hidden");
+      const unanswered = state.answers.filter(a => a === null).length;
+      const msg = document.getElementById("submit-confirm-msg");
+      if (unanswered > 0) {
+        msg.innerHTML = `You still have <strong class="text-rose-600">${unanswered} unanswered question${unanswered > 1 ? "s" : ""}</strong>. Remember: there is no guessing penalty on the Digital SAT. Are you sure you want to submit now?`;
+      } else {
+        msg.textContent = "You have answered all 8 questions. Submit R+W Module 1 now to generate your score report and teacher diagnostic PDF?";
+      }
+      document.getElementById("modal-submit-confirm").classList.remove("hidden");
+    }
+
+    function closeSubmitConfirmModal() {
+      document.getElementById("modal-submit-confirm").classList.add("hidden");
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. SCORING & RESULTS VIEW RENDERING
+    // -------------------------------------------------------------------------
+    function finalizeAndGradeTest() {
+      closeSubmitConfirmModal();
+      recordCurrentQuestionTime();
+      clearInterval(state.timerInterval);
+
+      const timeUsedSec = Math.max(1, TOTAL_SECONDS - state.timeRemaining);
+      let correctCount = 0;
+
+      const items = QUESTIONS.map((q, idx) => {
+        const userAns = state.answers[idx];
+        const isCorrect = userAns === q.correct;
+        if (isCorrect) correctCount++;
+        return {
+          num: q.num,
+          id: q.id,
+          domain: q.domain,
+          skill: q.skill,
+          subjectArea: q.subjectArea,
+          textType: q.textType,
+          hasGraphic: q.hasGraphic,
+          userAnswer: userAns || "NONE",
+          correctAnswer: q.correct,
+          isCorrect,
+          timeSpent: state.questionTimeSpent[idx] || 0,
+          flagged: state.flagged[idx]
+        };
+      });
+
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      // Scaled SAT R&W estimate (200 to 800 in 10-point increments)
+      const scaledScore = Math.round((200 + (correctCount / QUESTIONS.length) * 600) / 10) * 10;
+
+      const reportPayload = {
+        version: "SAT_RW_COACH_V1",
+        studentName: state.studentName,
+        completedAt: new Date().toISOString(),
+        rawCorrect: correctCount,
+        totalQuestions: QUESTIONS.length,
+        accuracyPct: pct,
+        scaledScore,
+        timeUsedSec,
+        totalAllowedSec: TOTAL_SECONDS,
+        items
+      };
+
+      state.latestCompletedReport = reportPayload;
+      renderResultsScreen(reportPayload);
+      showView("view-results");
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderResultsScreen(report) {
+      document.getElementById("results-student-subtitle").textContent = `Student: ${report.studentName} • ${new Date(report.completedAt).toLocaleString()}`;
+      document.getElementById("res-raw-score").textContent = `${report.rawCorrect} / ${report.totalQuestions} (${report.accuracyPct}%)`;
+      document.getElementById("res-scaled-score").textContent = `${report.scaledScore} / 800`;
+      document.getElementById("res-time-used").textContent = `${formatSeconds(report.timeUsedSec)} / 09:36`;
+      const avgSec = Math.round(report.timeUsedSec / report.totalQuestions);
+      document.getElementById("res-avg-pace").innerHTML = `${avgSec}s <span class="text-xs font-normal text-slate-500">(Target: 72s)</span>`;
+
+      // Domain Breakdown Cards
+      const domains = ["Craft and Structure", "Information and Ideas", "Standard English Conventions"];
+      const domainContainer = document.getElementById("res-domain-breakdown");
+      domainContainer.innerHTML = "";
+
+      domains.forEach(dom => {
+        const domItems = report.items.filter(i => i.domain === dom);
+        const domCorrect = domItems.filter(i => i.isCorrect).length;
+        const domPct = Math.round((domCorrect / domItems.length) * 100);
+        const barColor = domPct >= 80 ? "bg-emerald-500" : domPct >= 50 ? "bg-amber-500" : "bg-rose-500";
+
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-sm">${dom}</span>
+            <span class="text-xs font-bold text-slate-700">${domCorrect}/${domItems.length} (${domPct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor}" style="width: ${domPct}%"></div>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            Skills: ${domItems.map(i => i.skill).join(", ")}
+          </div>
+        `;
+        domainContainer.appendChild(card);
+      });
+
+      // Question-by-Question Review
+      const qList = document.getElementById("res-questions-list");
+      qList.innerHTML = "";
+
+      report.items.forEach((item, idx) => {
+        const qObj = QUESTIONS[idx];
+        const statusBadge = item.isCorrect
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Correct</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">Incorrect</span>`;
+
+        const card = document.createElement("div");
+        card.className = `rounded-xl border p-4 sm:p-5 space-y-3 ${item.isCorrect ? "border-slate-200 bg-white" : "border-rose-200 bg-rose-50/20"}`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center">Q${qObj.num}</span>
+              <span class="font-bold text-slate-900 text-sm">${qObj.domain} — ${qObj.skill}</span>
+              <span class="text-xs text-slate-400">(${qObj.id})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Time: ${item.timeSpent}s</span>
+              ${statusBadge}
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            ${qObj.passageHTML}
+            <p class="font-semibold text-slate-900 mt-2">${qObj.stem}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg border ${item.isCorrect ? "border-emerald-300 bg-emerald-50" : "border-rose-300 bg-rose-50"}">
+              <span class="font-semibold">Your Choice:</span> ${item.userAnswer === "NONE" ? "Unanswered" : `${item.userAnswer}) ${qObj.options[item.userAnswer]}`}
+            </div>
+            <div class="p-2.5 rounded-lg border border-emerald-300 bg-emerald-50">
+              <span class="font-semibold">Correct Answer:</span> ${item.correctAnswer}) ${qObj.options[item.correctAnswer]}
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 leading-relaxed pt-1">
+            <strong class="text-slate-800">Official Rationale:</strong> ${qObj.rationale}
+          </div>
+        `;
+        qList.appendChild(card);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CLIENT-SIDE PDF GENERATION (Includes Machine-Readable Diagnostic Payload)
+    // -------------------------------------------------------------------------
+    function downloadStudentPDFReport() {
+      const report = state.latestCompletedReport;
+      if (!report) {
+        showToast("No completed test data found.");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF generator is still loading—please try again in a second.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "letter" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      let y = 46;
+
+      // Header Banner
+      doc.setFillColor(17, 24, 39);
+      doc.rect(0, 0, pageWidth, 74, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("Digital SAT® Reading & Writing — Diagnostic Report", 40, 34);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("30% Scaled Bluebook Benchmark (R+W Module 1) • Official Student & Teacher Record", 40, 54);
+
+      y = 100;
+      doc.setTextColor(17, 24, 39);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text(`Student Name: ${report.studentName}`, 40, y);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text(`Date: ${new Date(report.completedAt).toLocaleString()}`, 40, y + 16);
+
+      // Summary Box
+      doc.setFillColor(241, 245, 249);
+      doc.roundedRect(40, y + 28, pageWidth - 80, 56, 6, 6, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text("RAW SCORE", 60, y + 48);
+      doc.text("SCALED R&W ESTIMATE", 190, y + 48);
+      doc.text("TIME USED", 360, y + 48);
+      doc.text("AVG PACE", 470, y + 48);
+
+      doc.setFontSize(13);
+      doc.setTextColor(22, 82, 240);
+      doc.text(`${report.rawCorrect} / ${report.totalQuestions} (${report.accuracyPct}%)`, 60, y + 68);
+      doc.text(`${report.scaledScore} / 800`, 190, y + 68);
+      doc.setTextColor(17, 24, 39);
+      doc.text(`${formatSeconds(report.timeUsedSec)} / 09:36`, 360, y + 68);
+      doc.text(`${Math.round(report.timeUsedSec / report.totalQuestions)}s / Q`, 470, y + 68);
+
+      y += 106;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Question-by-Question Performance Summary", 40, y);
+      y += 14;
+
+      // Table Header
+      doc.setFillColor(30, 41, 59);
+      doc.rect(40, y, pageWidth - 80, 22, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8.5);
+      doc.text("Q#", 48, y + 14);
+      doc.text("ID", 72, y + 14);
+      doc.text("Domain & Skill", 125, y + 14);
+      doc.text("Subject", 325, y + 14);
+      doc.text("Your Ans", 405, y + 14);
+      doc.text("Correct", 455, y + 14);
+      doc.text("Status / Time", 500, y + 14);
+
+      y += 22;
+      report.items.forEach((item, idx) => {
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(40, y, pageWidth - 80, 22, "F");
+        }
+        doc.setTextColor(17, 24, 39);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.text(`Q${item.num}`, 48, y + 14);
+        doc.text(item.id, 72, y + 14);
+        doc.text(`${item.domain}: ${item.skill}`.slice(0, 38), 125, y + 14);
+        doc.text(item.subjectArea.slice(0, 14), 325, y + 14);
+        doc.text(item.userAnswer, 415, y + 14);
+        doc.text(item.correctAnswer, 465, y + 14);
+
+        if (item.isCorrect) {
+          doc.setTextColor(5, 150, 105);
+          doc.setFont("helvetica", "bold");
+          doc.text(`PASS (${item.timeSpent}s)`, 500, y + 14);
+        } else {
+          doc.setTextColor(225, 29, 72);
+          doc.setFont("helvetica", "bold");
+          doc.text(`MISS (${item.timeSpent}s)`, 500, y + 14);
+        }
+        y += 22;
+      });
+
+      y += 18;
+      doc.setTextColor(71, 85, 105);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8.5);
+      doc.text("Note for Teacher: Upload this PDF directly into the SAT R&W Coach Teacher Portal to map missed items to Chapters 8 & 9.", 40, y);
+
+      // Embed compact machine-readable diagnostic payload block for 100% accurate PDF parsing
+      y += 22;
+      const compactPayload = {
+        v: 1,
+        n: report.studentName,
+        d: report.completedAt,
+        t: report.timeUsedSec,
+        q: report.items.map(i => ({
+          id: i.id,
+          u: i.userAnswer,
+          s: i.timeSpent,
+          f: i.flagged ? 1 : 0
+        }))
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactPayload))));
+      doc.setFont("courier", "normal");
+      doc.setFontSize(6.5);
+      doc.setTextColor(148, 163, 184);
+      const payloadLines = doc.splitTextToSize(`DIAGNOSTIC_PAYLOAD_START:${encoded}:DIAGNOSTIC_PAYLOAD_END`, pageWidth - 80);
+      doc.text(payloadLines, 40, y);
+
+      const safeFilename = report.studentName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+      doc.save(`SAT_RW_Diagnostic_${safeFilename}.pdf`);
+      showToast("PDF Report downloaded! Ready for Teacher Portal upload.");
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. PASSWORD-PROTECTED TEACHER PORTAL & CHAPTER 8–9 ANALYSIS ENGINE
+    // -------------------------------------------------------------------------
+    function openTeacherModal() {
+      document.getElementById("teacher-password-input").value = "";
+      document.getElementById("teacher-auth-error").classList.add("hidden");
+      document.getElementById("modal-teacher-auth").classList.remove("hidden");
+      setTimeout(() => document.getElementById("teacher-password-input").focus(), 50);
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("modal-teacher-auth").classList.add("hidden");
+    }
+
+    function verifyTeacherPassword(e) {
+      e.preventDefault();
+      const entered = document.getElementById("teacher-password-input").value.trim();
+      // Exact password requested: "yuyu´s-lance" (also accept standard apostrophe variant "yuyu's-lance")
+      if (entered === "yuyu´s-lance" || entered === "yuyu's-lance") {
+        closeTeacherModal();
+        showView("view-teacher");
+        if (state.latestCompletedReport) {
+          document.getElementById("teacher-quick-load-current").classList.remove("hidden");
+        }
+      } else {
+        document.getElementById("teacher-auth-error").classList.remove("hidden");
+      }
+    }
+
+    function exitTeacherPortal() {
+      if (state.latestCompletedReport) {
+        showView("view-results");
+      } else {
+        showView("view-coach");
+      }
+    }
+
+    function analyzeCurrentSessionInTeacherPortal() {
+      if (state.latestCompletedReport) {
+        renderTeacherDiagnosticAnalysis(state.latestCompletedReport);
+        const status = document.getElementById("teacher-upload-status");
+        status.textContent = "Loaded current browser session report successfully.";
+        status.className = "mt-4 p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+        status.classList.remove("hidden");
+      }
+    }
+
+    async function handleTeacherPDFUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const status = document.getElementById("teacher-upload-status");
+      status.textContent = `Parsing "${file.name}"...`;
+      status.className = "mt-4 p-3 rounded-xl text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200";
+      status.classList.remove("hidden");
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const strings = content.items.map(item => item.str);
+          fullText += strings.join(" ") + "\n";
+        }
+
+        const parsedReport = reconstructReportFromPDFText(fullText, file.name);
+        renderTeacherDiagnosticAnalysis(parsedReport);
+
+        status.textContent = `Successfully analyzed "${file.name}" for ${parsedReport.studentName}.`;
+        status.className = "mt-4 p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Could not parse PDF. Please upload a valid report generated by this SAT Coach app.";
+        status.className = "mt-4 p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200";
+      }
+    }
+
+    function reconstructReportFromPDFText(rawText, fileName) {
+      // Remove whitespace inside base64 payload if pdf.js split lines with spaces
+      const cleaned = rawText.replace(/\s+/g, "");
+      const payloadMatch = cleaned.match(/DIAGNOSTIC_PAYLOAD_START:([A-Za-z0-9+/=]+):DIAGNOSTIC_PAYLOAD_END/);
+
+      if (payloadMatch && payloadMatch[1]) {
+        const decodedJson = decodeURIComponent(escape(atob(payloadMatch[1])));
+        const compact = JSON.parse(decodedJson);
+
+        let correctCount = 0;
+        const items = QUESTIONS.map(q => {
+          const found = compact.q.find(item => item.id === q.id) || { u: "NONE", s: 0, f: 0 };
+          const isCorrect = found.u === q.correct;
+          if (isCorrect) correctCount++;
+          return {
+            num: q.num,
+            id: q.id,
+            domain: q.domain,
+            skill: q.skill,
+            subjectArea: q.subjectArea,
+            textType: q.textType,
+            hasGraphic: q.hasGraphic,
+            userAnswer: found.u,
+            correctAnswer: q.correct,
+            isCorrect,
+            timeSpent: found.s || 0,
+            flagged: Boolean(found.f)
+          };
+        });
+
+        const accuracyPct = Math.round((correctCount / QUESTIONS.length) * 100);
+        const scaledScore = Math.round((200 + (correctCount / QUESTIONS.length) * 600) / 10) * 10;
+
+        return {
+          studentName: compact.n || "Student",
+          completedAt: compact.d || new Date().toISOString(),
+          rawCorrect: correctCount,
+          totalQuestions: QUESTIONS.length,
+          accuracyPct,
+          scaledScore,
+          timeUsedSec: compact.t || 0,
+          items
+        };
+      }
+
+      // Fallback parser if PDF text was extracted without intact base64
+      const nameMatch = rawText.match(/Student Name:\s*([^\n]+?)\s*Date:/i);
+      const studentName = nameMatch ? nameMatch[1].trim() : fileName.replace(".pdf", "");
+      let correctCount = 0;
+      const items = QUESTIONS.map(q => {
+        const itemRegex = new RegExp(`${q.id}[\\s\\S]{0,120}?\\b([A-D]|NONE)\\b\\s+\\b([A-D])\\b\\s+(PASS|MISS)\\s*\\((\\d+)s\\)`, "i");
+        const m = rawText.match(itemRegex);
+        const userAns = m ? m[1].toUpperCase() : "NONE";
+        const isCorrect = userAns === q.correct;
+        if (isCorrect) correctCount++;
+        return {
+          num: q.num,
+          id: q.id,
+          domain: q.domain,
+          skill: q.skill,
+          subjectArea: q.subjectArea,
+          textType: q.textType,
+          hasGraphic: q.hasGraphic,
+          userAnswer: userAns,
+          correctAnswer: q.correct,
+          isCorrect,
+          timeSpent: m ? parseInt(m[4], 10) : 0,
+          flagged: false
+        };
+      });
+
+      return {
+        studentName,
+        completedAt: new Date().toISOString(),
+        rawCorrect: correctCount,
+        totalQuestions: QUESTIONS.length,
+        accuracyPct: Math.round((correctCount / QUESTIONS.length) * 100),
+        scaledScore: Math.round((200 + (correctCount / QUESTIONS.length) * 600) / 10) * 10,
+        timeUsedSec: items.reduce((acc, i) => acc + i.timeSpent, 0),
+        items
+      };
+    }
+
+    function renderTeacherDiagnosticAnalysis(report) {
+      document.getElementById("teacher-analysis-output").classList.remove("hidden");
+      document.getElementById("tp-student-name").textContent = report.studentName;
+      document.getElementById("tp-test-date").textContent = `Diagnostic Date: ${new Date(report.completedAt).toLocaleString()} • Time Used: ${formatSeconds(report.timeUsedSec)} / 09:36`;
+      document.getElementById("tp-score-badge").textContent = `${report.rawCorrect}/${report.totalQuestions} (${report.accuracyPct}%) • Est. ${report.scaledScore}`;
+
+      const missedItems = report.items.filter(i => !i.isCorrect);
+      const execSummary = document.getElementById("tp-executive-summary");
+
+      if (missedItems.length === 0) {
+        execSummary.innerHTML = `<strong>Mastery Achieved (8/8 — 100%):</strong> ${report.studentName} answered every diagnostic question accurately. Recommend advancing to full-length 27-question timed modules and reviewing advanced Synthesis/Inference drills in Chapter 8 (pp. 75–83) and multi-series Line Graphs in Chapter 9 (pp. 96–97).`;
+      } else {
+        const missedDomains = [...new Set(missedItems.map(i => i.domain))];
+        const missedGraphics = missedItems.some(i => i.hasGraphic);
+        execSummary.innerHTML = `<strong>Diagnostic Prescription for ${report.studentName}:</strong> Missed <strong>${missedItems.length} of 8</strong> questions primarily in <strong>${missedDomains.join(" & ")}</strong>. ${
+          missedGraphics
+            ? "<strong>Critical Flag:</strong> The student missed Q5 (Quantitative Bar Graph), which corresponds directly to <em>Informational Graphic Sample 5</em> in <strong>Chapter 9 (pp. 93–94)</strong>. Begin remediation there, followed by the Chapter 8 passage analysis pages ranked below."
+            : "Focus immediate 1-on-1 instruction on the highest-priority Chapter 8 passage structure and reasoning pages ranked below."
+        }`;
+      }
+
+      // Build Priority Cards for Chapters 8–9
+      const priorityContainer = document.getElementById("tp-priority-cards");
+      priorityContainer.innerHTML = "";
+
+      if (missedItems.length === 0) {
+        priorityContainer.innerHTML = `
+          <div class="p-5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm">
+            No pressing remediation gaps detected. All 8 benchmark items were answered correctly.
+          </div>
+        `;
+      } else {
+        // Sort missed items by priorityWeight descending (e.g., Q5 Quantitative Graphic = 4, Reading Comprehension = 3, Conventions = 2)
+        const rankedMisses = missedItems
+          .map(item => ({ item, qObj: QUESTIONS.find(q => q.id === item.id) }))
+          .sort((a, b) => b.qObj.remediation.priorityWeight - a.qObj.remediation.priorityWeight);
+
+        rankedMisses.forEach(({ item, qObj }, rankIdx) => {
+          const isTopUrgent = rankIdx < 2 || qObj.remediation.priorityWeight >= 4;
+          const badgeClass = isTopUrgent
+            ? "bg-rose-600 text-white"
+            : "bg-amber-500 text-slate-950";
+          const priorityLabel = isTopUrgent ? `PRIORITY #${rankIdx + 1} — PRESSING` : `PRIORITY #${rankIdx + 1} — TARGETED REVIEW`;
+
+          const chaptersHTML = qObj.remediation.chapters.map(ch => `
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-blue-700 text-xs">${ch.chapter} • ${ch.pages}</span>
+                <span class="text-[11px] font-semibold text-slate-600">${ch.title}</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">${ch.focus}</p>
+            </div>
+          `).join("");
+
+          const card = document.createElement("div");
+          card.className = `rounded-xl border-2 p-5 space-y-3 ${isTopUrgent ? "border-rose-200 bg-rose-50/20" : "border-amber-200 bg-amber-50/20"}`;
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold ${badgeClass}">${priorityLabel}</span>
+                <span class="font-bold text-slate-900 text-sm sm:text-base">Q${qObj.num} (${qObj.id}): ${qObj.skill}</span>
+              </div>
+              <div class="text-xs text-slate-600">
+                Student selected <strong class="text-rose-700">${item.userAnswer}</strong> (Correct: <strong class="text-emerald-700">${item.correctAnswer}</strong>) • Time: ${item.timeSpent}s
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${chaptersHTML}
+            </div>
+            <div class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800">
+              <strong class="text-slate-900">Recommended Teacher Action:</strong> ${qObj.remediation.actionStep}
+            </div>
+          `;
+          priorityContainer.appendChild(card);
+        });
+      }
+
+      // Render Complete 8-Question Matrix Table
+      const tbody = document.getElementById("tp-matrix-tbody");
+      tbody.innerHTML = "";
+      report.items.forEach((item, idx) => {
+        const qObj = QUESTIONS[idx];
+        const pageRefs = qObj.remediation.chapters.map(c => `${c.chapter} (${c.pages})`).join("; ");
+        const tr = document.createElement("tr");
+        tr.className = item.isCorrect ? "bg-white" : "bg-rose-50/40";
+        tr.innerHTML = `
+          <td class="p-3 border border-slate-200 font-bold text-slate-900">Q${qObj.num} <span class="font-normal text-slate-500">(${qObj.id})</span></td>
+          <td class="p-3 border border-slate-200">
+            <div class="font-semibold text-slate-900">${qObj.domain}</div>
+            <div class="text-slate-500">${qObj.skill}</div>
+          </td>
+          <td class="p-3 border border-slate-200 text-slate-700">${qObj.subjectArea}${qObj.hasGraphic ? " + Bar Graph" : ""}</td>
+          <td class="p-3 border border-slate-200">
+            ${
+              item.isCorrect
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Pass (${item.userAnswer})</span>`
+                : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Miss (${item.userAnswer} → ${item.correctAnswer})</span>`
+            }
+          </td>
+          <td class="p-3 border border-slate-200 text-slate-700">${item.timeSpent}s</td>
+          <td class="p-3 border border-slate-200 font-medium text-blue-800">${pageRefs}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
